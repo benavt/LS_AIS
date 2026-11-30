@@ -142,14 +142,19 @@ class ContainerTest(unittest.TestCase):
 
 class VendoredTokenTest(unittest.TestCase):
     def test_plotly_exact_tokens_only(self):
-        path = 'assets/plotly.min.js'
-        allows = {path: (r'(?<=[a-z0-9])Opp' + r'Axis(?=[A-Z(=])', r'(?<="Muan",)"Pa' + r'x"(?=,"Kayab")')}
+        paths = ('assets/plotly.min.js', 'foxs-cohorts/assets/plotly.min.js')
+        allows = {path: (r'(?<=[a-z0-9])Opp' + r'Axis(?=[A-Z(=])', r'(?<="Muan",)"Pa' + r'x"(?=,"Kayab")')
+                  for path in paths}
         self.enterContext(mock.patch.object(cp, 'TOKEN_ALLOWS', allows))
-        self.assertFalse(cp.scan_text('il.maskMinOpp' + 'AxisClassName,u.d2pOpp' + 'Axis=1', path))
-        self.assertFalse(cp.scan_text('"Muan","Pa' + 'x","Kayab"', path))
-        self.assertTrue(cp.scan_text('"Pa' + 'x"', path))
-        self.assertTrue(cp.scan_text('host=' + A + '-1', path))
+        for path in paths:
+            self.assertFalse(cp.scan_text('il.maskMinOpp' + 'AxisClassName,u.d2pOpp' + 'Axis=1', path))
+            self.assertFalse(cp.scan_text('"Muan","Pa' + 'x","Kayab"', path))
+            self.assertTrue(cp.scan_text('"Pa' + 'x"', path))
+            self.assertTrue(cp.scan_text('host=' + A + '-1', path))
         self.assertTrue(cp.scan_text('maskOpp' + 'Axis', 'other.js'))
+        # A path prefix or sibling must not inherit the allow.
+        self.assertTrue(cp.scan_text('"Muan","Pa' + 'x","Kayab"', 'foxs-cohorts/assets/other.min.js'))
+        self.assertTrue(cp.scan_text('"Muan","Pa' + 'x","Kayab"', 'other/assets/plotly.min.js'))
 
 
 class ModesTest(unittest.TestCase):
