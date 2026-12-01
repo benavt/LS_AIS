@@ -25,11 +25,16 @@ _T = 'pa' + 'x'
 # Repository-specific exact-token allows, keyed by repository-relative path.
 # Each pattern must match a whole lexical token that merely shares letters
 # with a host name; host and network rules still apply to the rest of the line.
+# Vendored plotly.js 3.1.0 tokens that merely share letters with a host name:
+# camelCase "Opp"+"Axis" identifiers and the Maya-calendar month list.
+_PLOTLY_JS_3_1_0_ALLOWS = (
+    r'(?<=[a-z0-9])Opp' + r'Axis(?=[A-Z(=])',
+    r'(?<="Muan",)"Pa' + r'x"(?=,"Kayab")',
+)
 TOKEN_ALLOWS = {
-    # Vendored plotly.js 3.1.0 on the gh-pages site: camelCase "Opp"+"Axis"
-    # identifiers and the Maya-calendar month list.
-    'assets/plotly.min.js': (r'(?<=[a-z0-9])Opp' + r'Axis(?=[A-Z(=])',
-                             r'(?<="Muan",)"Pa' + r'x"(?=,"Kayab")'),
+    # Exact published-site paths (root atlas and foxs-cohorts copy).
+    'assets/plotly.min.js': _PLOTLY_JS_3_1_0_ALLOWS,
+    'foxs-cohorts/assets/plotly.min.js': _PLOTLY_JS_3_1_0_ALLOWS,
 }
 # Files whose synthetic placeholder home/scratch paths test report redaction.
 # Only the private-path rule is relaxed; host and network rules still apply.
